@@ -1,0 +1,1572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelHub Arcade</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080b13;
+  color: #f4f6fb;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #101725;
+  padding: 18px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #263248;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  color: white;
+}
+
+.logo span { color: #9b78ff; }
+
+.search {
+  padding: 12px;
+  border-radius: 10px;
+  background: #202a3c;
+  border: 1px solid #39445a;
+  color: white;
+  width: 300px;
+  max-width: 100%;
+}
+
+main {
+  max-width: 1300px;
+  margin: auto;
+  padding: 25px;
+}
+
+.hero {
+  background: linear-gradient(120deg,#38245e,#172d43);
+  padding: 45px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+}
+
+.hero h1 {
+  font-size: 45px;
+  margin: 0 0 12px;
+}
+
+.hero p { color: #c5c8db; }
+
+h2 { margin-top: 30px; }
+
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+.filter {
+  background: #182235;
+  color: white;
+  border: 1px solid #39445a;
+  padding: 10px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.filter.active {
+  background: #7957df;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(190px,1fr));
+  gap: 15px;
+}
+
+.game {
+  background: #151e2e;
+  border: 1px solid #29364c;
+  border-radius: 15px;
+  padding: 12px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.game:hover {
+  transform: translateY(-4px);
+  border-color: #9b78ff;
+}
+
+.art {
+  height: 110px;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#344b7c,#493b83);
+  margin-bottom: 10px;
+}
+
+.game h3 { margin: 5px 0; }
+
+.game p {
+  color: #98a4b8;
+  font-size: 12px;
+}
+
+#player {
+  display: none;
+  margin-top: 30px;
+  padding: 20px;
+  background: #151e2e;
+  border-radius: 15px;
+  text-align: center;
+}
+
+#player.open { display: block; }
+
+canvas {
+  max-width: 100%;
+  background: #080d19;
+  border-radius: 10px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.btn {
+  background: #7957df;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 18px;
+  margin: 5px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #68758b;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PIXEL<span>HUB</span> 🎮</div>
+  <input
+    class="search"
+    id="search"
+    placeholder="Search games..."
+    oninput="filterGames()"
+  >
+</header>
+
+<main>
+<section class="hero">
+  <h1>Play something awesome.</h1>
+  <p>Your own browser gaming arcade.
+     Choose a game and start playing!</p>
+</section>
+
+<h2>Explore Games</h2>
+
+<div class="filters">
+  <button class="filter active" onclick="setCategory('All',this)">All</button>
+  <button class="filter" onclick="setCategory('Arcade',this)">Arcade</button>
+  <button class="filter" onclick="setCategory('Puzzle',this)">Puzzle</button>
+  <button class="filter" onclick="setCategory('Classic',this)">Classic</button>
+</div>
+
+<div class="game" data-name="Friday Night Funkin"
+     data-cat="Arcade"
+     style="position:relative; opacity:0.65; cursor:not-allowed;"
+     onclick="return false;">
+
+  <div style="position:absolute;top:10px;right:10px;
+              background:#dc2626;color:white;
+              padding:6px 9px;border-radius:7px;
+              font-size:11px;font-weight:bold;">
+    ✕ IN DEVELOPMENT
+  </div>
+
+  <div class="art">🎤</div>
+  <h3>Friday Night Funkin'</h3>
+  <p>Currently in development...</p>
+</div>
+
+<div class="game" data-name="mollomm1 test"
+     data-cat="Arcade"
+     onclick="openGame('mollomm1 test')">
+  <div class="art">🎮</div>
+  <h3>mollomm1 test</h3>
+  <p>Play in PixelHub!</p>
+</div>
+
+<div class="grid" id="grid">
+
+<div class="game-card" data-name="GTA 5" data-cat="Action" onclick="openGame('GTA 5')">
+  <div class="art">
+    <div class="emoji">🚗</div>
+  </div>
+  <h3>GTA 5</h3>
+  <p>Play GTA 5 online</p>
+</div>
+
+<div class="game-card" data-name="Yapin.gg" data-cat="Other" onclick="openGame('Yapin.gg')">
+  <div class="art">
+    <div class="emoji">🎮</div>
+  </div>
+  <h3>Yapin.gg</h3>
+  <p>Play Yapin.gg</p>
+</div>
+
+<div class="game" data-name="Deltarune" data-cat="Adventure" onclick="openGame('Deltarune')">
+  <div class="art">
+    <img src="https://th.bing.com/th/id/OIP.iuqLuL-AlH0WE3DHSykG4gHaKt?w=132&h=180&c=7&r=0&o=7&pid=1.7&rm=3"
+         alt="Deltarune"
+         style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+  </div>
+  <h3>Deltarune</h3>
+  <p>Enter the Dark World and begin your adventure!</p>
+</div>
+
+<div class="game" data-name="FNF: The Tricky Mod" data-cat="Music" onclick="openGame('FNF: The Tricky Mod')">
+  <div class="art">
+    <img src="https://th.bing.com/th/id/OIP.IBQe12VYiPu7tn-1Yc9NZAHaEK?w=250&h=180&c=7&r=0&o=7&pid=1.7&rm=3"
+         alt="FNF The Tricky Mod"
+         style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+  </div>
+  <h3>FNF: The Tricky Mod</h3>
+  <p>Battle Tricky in an intense Friday Night Funkin' rhythm game!</p>
+</div>
+
+<div class="game" data-name="Veck.io" data-cat="FPS" onclick="openGame('Veck.io')">
+  <div class="art">🔫</div>
+  <h3>Veck.io</h3>
+  <p>Jump into fast-paced multiplayer FPS battles!</p>
+</div>
+
+<div class="game" data-name="Subway Surfers" data-cat="Runner" onclick="openGame('Subway Surfers')">
+  <div class="art">🚆</div>
+  <h3>Subway Surfers</h3>
+  <p>Dodge trains, collect coins, and run!</p>
+</div>
+
+<div class="game" data-name="Overtide.io" data-cat="Action" onclick="openGame('Overtide.io')">
+  <div class="art">🌊</div>
+  <h3>Overtide.io</h3>
+  <p>Jump into the online Overtide adventure!</p>
+</div>
+
+<div class="game" data-name="GTA 0" data-cat="Action" onclick="openGame('GTA 0')">
+  <div class="art">🚗</div>
+  <h3>GTA 0</h3>
+  <p>Play a browser-based GTA-style game!</p>
+</div>
+
+<div class="game" data-name="PaintSeek.io" data-cat="Puzzle" onclick="openGame('PaintSeek.io')">
+  <div class="art">🎨</div>
+  <h3>PaintSeek.io</h3>
+  <p>Play a colorful online hide-and-seek game!</p>
+</div>
+
+<div class="game" data-name="Poxel.io" data-cat="FPS" onclick="openGame('Poxel.io')">
+  <div class="art">🔫</div>
+  <h3>Poxel.io</h3>
+  <p>Play a multiplayer pixel-style FPS!</p>
+</div>
+
+<div class="game" data-name="2v2.io" data-cat="FPS" onclick="openGame('2v2.io')">
+  <div class="art">🔫</div>
+  <h3>2v2.io</h3>
+  <p>Build, fight, and battle other players in 2v2 matches!</p>
+</div>
+
+<div class="game" data-name="GoKarts.io" data-cat="Racing" onclick="openGame('GoKarts.io')">
+  <div class="art">🏎️</div>
+  <h3>GoKarts.io</h3>
+  <p>Race against other players and become the fastest driver!</p>
+</div>
+
+<div class="game" data-name="Growden.io" data-cat="Simulation" onclick="openGame('Growden.io')">
+  <div class="art">🌻</div>
+  <h3>Growden.io</h3>
+  <p>Grow plants, build your garden, and collect crops!</p>
+</div>
+
+<div class="game" data-name="LavaRun.io" data-cat="Arcade" onclick="openGame('LavaRun.io')">
+  <div class="art">🌋</div>
+  <h3>LavaRun.io</h3>
+  <p>Run, jump, and escape the rising lava!</p>
+</div>
+
+<div class="game" data-name="Meeland.io" data-cat="Adventure" onclick="openGame('Meeland.io')">
+  <div class="art">🐾</div>
+  <h3>Meeland.io</h3>
+  <p>Explore and play in the Meeland world!</p>
+</div>
+
+<div class="game" data-name="FNAF 1" data-cat="Horror" onclick="openGame('FNAF 1')">
+  <div class="art">
+    <img src="data:image/webp;base64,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"
+         alt="FNAF"
+         style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+  </div>
+  <h3>FNAF 1</h3>
+  <p>Survive five nights at Freddy Fazbear's Pizza!</p>
+</div>
+
+<div class="game" data-name="Undertale Last Breath" data-cat="Action" onclick="openGame('Undertale Last Breath')">
+  <div class="art">💀</div>
+  <h3>Undertale: Last Breath</h3>
+  <p>Face Sans in this intense Undertale battle!</p>
+</div>
+
+<div class="game" data-name="Surviv.io" data-cat="Battle Royale" onclick="openGame('Surviv.io')">
+  <div class="art">🪖</div>
+  <h3>Surviv.io</h3>
+  <p>Battle to be the last player standing!</p>
+</div>
+
+<div class="game" data-name="Deltarune Simulator" data-cat="Adventure" onclick="openGame('Deltarune Simulator')">
+  <div class="art">❤️</div>
+  <h3>Deltarune Simulator</h3>
+  <p>Explore the world of Deltarune!</p>
+</div>
+
+<div class="game" data-name="Omega Flowey" data-cat="Action" onclick="openGame('Omega Flowey')">
+  <div class="art">🌻</div>
+  <h3>Omega Flowey Fight Simulator</h3>
+  <p>Face off against Omega Flowey!</p>
+</div>
+
+<div class="game" data-name="RAID Shadow Legends" data-cat="RPG" onclick="openGame('RAID Shadow Legends')">
+  <div class="art">⚔️</div>
+  <h3>RAID: Shadow Legends</h3>
+  <p>Collect champions and battle your way through Teleria!</p>
+</div>
+
+<div class="game" data-name="Forge of Empires" data-cat="Strategy" onclick="openGame('Forge of Empires')">
+  <div class="art">🏰</div>
+  <h3>Forge of Empires</h3>
+  <p>Build an empire, explore history, and expand your city!</p>
+</div>
+
+<div class="game" data-name="The Freak Circus" data-cat="Horror" onclick="openGame('The Freak Circus')">
+  <div class="art">🎪</div>
+  <h3>The Freak Circus</h3>
+  <p>A mysterious dark circus adventure!</p>
+</div>
+
+<div class="game" data-name="EvoWars.io" data-cat="Action" onclick="openGame('EvoWars.io')">
+  <div class="art">⚔️</div>
+  <h3>EvoWars.io</h3>
+  <p>Fight enemies, collect XP, and evolve into stronger warriors!</p>
+</div>
+
+<div class="game" data-name="Deadshot.io" data-cat="FPS" onclick="openGame('Deadshot.io')">
+  <div class="art">🎯</div>
+  <h3>Deadshot.io</h3>
+  <p>Jump into fast-paced multiplayer FPS battles!</p>
+</div>
+
+<div class="game" data-name="Subway Surfers" data-cat="Arcade" onclick="openGame('Subway Surfers')">
+  <div class="art">🚆</div>
+  <h3>Subway Surfers</h3>
+  <p>Dodge trains, collect coins, and escape the inspector!</p>
+</div>
+
+<div class="game" data-name="Boxity.io" data-cat="Action" onclick="openGame('Boxity.io')">
+  <div class="art">
+    <img src="https://th.bing.com/th/id/OIP.0kC496Vk4Li5qLHm0bo2owHaEJ?w=322&h=180&c=7&r=0&o=7&pid=1.7&rm=3"
+         alt="Boxity.io"
+         style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+  </div>
+  <h3>Boxity.io</h3>
+  <p>Jump into Boxity.io and start playing!</p>
+</div>
+
+<div class="game" data-name="Retakes.io" data-cat="FPS" onclick="openGame('Retakes.io')">
+  <div class="art">🎯</div>
+  <h3>Retakes.io</h3>
+  <p>Compete in fast-paced multiplayer shooter battles!</p>
+</div>
+
+<div class="game" data-name="Taming.io" data-cat="Adventure" onclick="openGame('Taming.io')">
+  <div class="art">🐺</div>
+  <h3>Taming.io</h3>
+  <p>Tame pets, collect resources, and battle other players!</p>
+</div>
+
+<div class="game" data-name="Kirka.io" data-cat="FPS" onclick="openGame('Kirka.io')">
+  <div class="art">🔫</div>
+  <h3>Kirka.io</h3>
+  <p>Play a blocky multiplayer first-person shooter!</p>
+</div>
+
+<div class="game" data-name="Kour.io" data-cat="FPS" onclick="openGame('Kour.io')">
+  <div class="art">🎯</div>
+  <h3>Kour.io</h3>
+  <p>Fast-paced multiplayer pixel shooter!</p>
+</div>
+
+<div class="game" data-name="Gulper.io" data-cat="Arcade" onclick="openGame('Gulper.io')">
+  <div class="art">🐛</div>
+  <h3>Gulper.io</h3>
+  <p>Grow your worm and compete against other players!</p>
+</div>
+
+<div class="game" data-name="Bloxd.io" data-cat="Adventure" onclick="openGame('Bloxd.io')">
+  <div class="art">🧱</div>
+  <h3>Bloxd.io</h3>
+  <p>Explore, build, parkour, and play with friends!</p>
+</div>
+
+<div class="game" data-name="CubeRealm" data-cat="Adventure" onclick="openGame('CubeRealm')">
+  <div class="art">🧊</div>
+  <h3>CubeRealm</h3>
+  <p>Explore a blocky multiplayer world!</p>
+</div>
+
+<div class="game" data-name="VS Impostor" data-cat="Rhythm" onclick="openGame('VS Impostor')">
+  <div class="art">🚀</div>
+  <h3>VS Impostor</h3>
+  <p>Friday Night Funkin' Among Us mod!</p>
+</div>
+
+<div class="game" data-name="FallZone.io" data-cat="Arcade" onclick="openGame('FallZone.io')">
+  <div class="art">🍂</div>
+  <h3>FallZone.io</h3>
+  <p>Battle to survive and avoid falling!</p>
+</div>
+
+<div class="game" data-name="TETR.IO" data-cat="Puzzle" onclick="openGame('TETR.IO')">
+  <div class="art">🧩</div>
+  <h3>TETR.IO</h3>
+  <p>Compete in fast-paced online block battles!</p>
+</div>
+
+<div class="game" data-name="Agar.io" data-cat="Arcade" onclick="openGame('Agar.io')">
+  <div class="art">🦠</div>
+  <h3>Agar.io</h3>
+  <p>Eat cells, grow bigger, and dominate the arena!</p>
+</div>
+
+<div class="game" data-name="Hole.io" data-cat="Arcade" onclick="openGame('Hole.io')">
+  <div class="art">🕳️</div>
+  <h3>Hole.io</h3>
+  <p>Swallow the city and grow your hole!</p>
+</div>
+
+<div class="game" data-name="GeoGuessr" data-cat="Puzzle" onclick="openGame('GeoGuessr')">
+  <div class="art">🌍</div>
+  <h3>GeoGuessr</h3>
+  <p>Guess where in the world you are!</p>
+</div>
+
+<div class="game" data-name="Slither.io" data-cat="Arcade" onclick="openGame('Slither.io')">
+  <div class="art">🐍</div>
+  <h3>Slither.io</h3>
+  <p>Grow your snake and become the biggest!</p>
+</div>
+
+<div class="game" data-name="Krunker.io" data-cat="FPS" onclick="openGame('Krunker.io')">
+  <div class="art">🔫</div>
+  <h3>Krunker.io</h3>
+  <p>Fast-paced multiplayer FPS!</p>
+</div>
+
+<div class="game" data-name="Cookie Clicker" data-cat="Arcade" onclick="openGame('Cookie Clicker')">
+  <div class="art">🍪</div>
+  <h3>Cookie Clicker</h3>
+  <p Bake cookies and build your cookie empire!</p>
+</div>
+
+<div class="game" data-name="Backrooms" data-cat="Horror" onclick="openGame('Backrooms')">
+  <div class="art">🚪</div>
+  <h3>Backrooms</h3>
+  <p>Explore the endless Backrooms...</p>
+</div>
+
+<div class="game" data-name="Barry Prison Parkour Escape" data-cat="Arcade" onclick="openGame('Barry Prison Parkour Escape')">
+  <div class="art">🏃</div>
+  <h3>Barry Prison Parkour Escape</h3>
+  <p>Escape the prison with parkour!</p>
+</div>
+
+<div class="game" data-name="Eaglercraft"
+     data-cat="Arcade"
+     style="position:relative; opacity:0.65; cursor:not-allowed;"
+     onclick="return false;">
+
+  <div style="position:absolute;top:10px;right:10px;
+              background:#dc2626;color:white;
+              padding:6px 9px;border-radius:7px;
+              font-size:11px;font-weight:bold;">
+    ✕ IN DEVELOPMENT
+  </div>
+
+  <div class="art">⛏️</div>
+  <h3>Eaglercraft</h3>
+  <p>Currently in development...</p>
+</div>
+
+<div class="game" data-name="RIVALS FPS"
+     data-cat="Arcade"
+     onclick="openGame('RIVALS FPS')">
+  <div class="art">🔫</div>
+  <h3>RIVALS FPS</h3>
+  <p>Battle other players online!</p>
+</div>
+ 
+<div class="game" data-name="Snake" data-cat="Arcade" onclick="openGame('Snake')">
+  <div class="art">🐍</div>
+  <h3>Snake</h3>
+  <p>Eat and grow!</p>
+</div>
+
+<div class="game" data-name="Pong" data-cat="Classic" onclick="openGame('Pong')">
+  <div class="art">🏓</div>
+  <h3>Pong</h3>
+  <p>Beat the computer!</p>
+</div>
+
+<div class="game" data-name="Breakout" data-cat="Arcade" onclick="openGame('Breakout')">
+  <div class="art">🧱</div>
+  <h3>Breakout</h3>
+  <p>Destroy the bricks!</p>
+</div>
+
+<div class="game" data-name="2048" data-cat="Puzzle" onclick="openGame('2048')">
+  <div class="art">🔢</div>
+  <h3>2048</h3>
+  <p>Combine the numbers!</p>
+</div>
+
+<div class="game" data-name="Clicker" data-cat="Arcade" onclick="openGame('Clicker')">
+  <div class="art">⭐</div>
+  <h3>Star Clicker</h3>
+  <p>Collect stars!</p>
+</div>
+
+<div class="game" data-name="Tic Tac Toe" data-cat="Classic" onclick="openGame('Tic Tac Toe')">
+  <div class="art">❎</div>
+  <h3>Tic Tac Toe</h3>
+  <p>Challenge a friend!</p>
+</div>
+
+<div class="game" data-name="Sans Fight" data-cat="Action" onclick="openGame('Sans Fight')">
+  <div class="art">
+    <img src="https://th.bing.com/th/id/OIP.h9KD8j7cfQLqdAp5WKQJbwHaEK?w=301&h=180&c=7&r=0&o=7&pid=1.7&rm=3"
+         alt="Sans Fight"
+         style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+  </div>
+  <h3>Sans Fight</h3>
+  <p>Battle Sans in an intense boss fight!</p>
+</div>
+
+<div class="game" data-name="Geometry Dash Lite"
+     data-cat="Arcade"
+     onclick="openGame('Geometry Dash Lite')">
+  <div class="art">🟩</div>
+  <h3>Geometry Dash Lite</h3>
+  <p>Jump, dodge, and survive!</p>
+</div>
+
+<div class="game" data-name="99 Nights"
+     data-cat="Arcade"
+     onclick="openGame('99 Nights')">
+  <div class="art">🌲</div>
+  <h3>99 Nights</h3>
+  <p>Survive in the forest!</p>
+</div>
+
+</div>
+
+<section id="player">
+  <h2 id="gameTitle">Game</h2>
+<button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+  <p id="instructions"></p>
+  <div id="gameArea"></div>
+  <button class="btn" onclick="closeGame()">Close Game</button>
+</section>
+
+</main>
+
+<footer>PIXELHUB ARCADE · PLAY SOMETHING AWESOME</footer>
+
+<script>
+let category = "All";
+
+function filterGames() {
+  const query = document.getElementById("search").value.toLowerCase();
+
+  document.querySelectorAll(".game").forEach(game => {
+    const name = game.dataset.name.toLowerCase();
+    const matchesName = name.includes(query);
+    const matchesCategory =
+      category === "All" || game.dataset.cat === category;
+
+    game.style.display =
+      matchesName && matchesCategory ? "block" : "none";
+  });
+}
+
+function setCategory(cat, button) {
+  category = cat;
+
+  document.querySelectorAll(".filter").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  button.classList.add("active");
+  filterGames();
+}
+
+const area = document.getElementById("gameArea");
+const player = document.getElementById("player");
+
+let cleanup = () => {};
+
+function openGame(name) {
+  cleanup();
+  area.innerHTML = "";
+
+  player.classList.add("open");
+
+  document.getElementById("gameTitle").textContent = name;
+
+  if (name === "Snake") snake();
+  if (name === "Pong") pong();
+  if (name === "Breakout") breakout();
+  if (name === "2048") game2048();
+  if (name === "Clicker") clicker();
+  if (name === "Tic Tac Toe") ticTacToe();
+if (name === "GTA 5") {
+  gameArea.innerHTML = `
+    <iframe src="https://playgta5.com/"
+      style="width:100%; height:750px; border:0; border-radius:12px;"
+      allowfullscreen>
+    </iframe>`;
+}
+if (name === "Yapin.gg") {
+  gameArea.innerHTML = `
+    <iframe src="https://www.yapin.gg/"
+      style="width:100%; height:750px; border:0; border-radius:12px;"
+      allowfullscreen>
+    </iframe>`;
+}
+if (name === "Deltarune") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://mollomm1.github.io/test/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "FNF: The Tricky Mod") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://fridaynightfunkin.app/fnf-games/fnf-the-tricky-mod/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Veck.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://veck.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Subway Surfers") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://slopeio.org/subway-surfers"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Overtide.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://overtide.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "GTA 0") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://gta0.games/play"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "PaintSeek.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://paintseek.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Poxel.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://poxel.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "2v2.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://2v2.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "GoKarts.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://gokarts.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Growden.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://growden.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "LavaRun.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://lavarun.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Meeland.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://meeland.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "FNAF 1") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://fnaf1.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Undertale Last Breath") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://badtimesimulator.io/undertale-last-breath"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Surviv.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://surviv.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Deltarune Simulator") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://deltarunesim.com/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Omega Flowey") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://roaringknightfight.com/omega-flowey-fight-simulator/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "RAID Shadow Legends") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://lps.plarium.com/en/desktop/raid/rdo/bp"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Forge of Empires") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://us-play.forgeofempires.com/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "The Freak Circus") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://garula.itch.io/the-freak-circus"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "EvoWars.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://evowars.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Deadshot.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://deadshot.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Subway Surfers") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://subwaysurfers.gg/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Boxity.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://boxity.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Retakes.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://retakes.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Taming.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://taming.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Kirka.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://kirka.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Kour.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://kour.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Gulper.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://gulper.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Bloxd.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://bloxd.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "CubeRealm") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://cuberealm.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "VS Impostor") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://www.snokido.com/game/vs-impostor"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "FallZone.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://fallzone.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "TETR.IO") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://tetr.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Agar.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://agar.io"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Hole.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://holeio.com/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "GeoGuessr") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://www.geoguessr.com/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay; geolocation"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Slither.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://slither.com/io"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Krunker.io") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://krunker.io/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Cookie Clicker") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://orteil.dashnet.org/cookieclicker/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Backrooms") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://backrooms.4oli.com/"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+if (name === "Barry Prison Parkour Escape") {
+  document.getElementById("gameArea").innerHTML = `
+    <iframe
+      src="https://playgama.com/game/barry-prison-parkour-escape"
+      width="100%"
+      height="750"
+      style="border:0; border-radius:12px;"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+  if (name === "Geometry Dash Lite") {
+  document.getElementById("instructions").textContent =
+    "Play Geometry Dash Lite!";
+
+  const frame = document.createElement("iframe");
+  frame.src = "https://geometry.games/game/geometry-dash-lite/index.html";
+  frame.style.width = "100%";
+  frame.style.height = "700px";
+  frame.style.border = "0";
+  frame.allowFullscreen = true;
+
+  area.appendChild(frame);
+
+  cleanup = () => frame.src = "about:blank";
+}
+if (name === "RIVALS FPS") {
+  document.getElementById("instructions").textContent =
+    "WASD: Move | Mouse: Aim and shoot | Space: Jump | C: Crouch";
+
+  const frame = document.createElement("iframe");
+  frame.src = "https://rivalsfps.com/";
+  frame.style.width = "100%";
+  frame.style.height = "750px";
+  frame.style.border = "0";
+  frame.allow = "fullscreen; pointer-lock; gamepad";
+  frame.allowFullscreen = true;
+
+  area.appendChild(frame);
+
+  cleanup = () => frame.src = "about:blank";
+}
+if (name === "Mollomm1 Test") {
+  document.getElementById("instructions").textContent =
+    "Have fun playing!";
+
+  const frame = document.createElement("iframe");
+  frame.src = "https://mollomm1.github.io/test/";
+  frame.style.width = "100%";
+  frame.style.height = "750px";
+  frame.style.border = "0";
+  frame.allowFullscreen = true;
+
+  area.appendChild(frame);
+
+  cleanup = () => frame.src = "about:blank";
+}
+if (name === "99 Nights") {
+  document.getElementById("instructions").textContent =
+    "Survive the forest in 99 Nights!";
+
+  const frame = document.createElement("iframe");
+  frame.src = "https://orb.games/g/99-nights";
+  frame.style.width = "100%";
+  frame.style.height = "750px";
+  frame.style.border = "0";
+  frame.allowFullscreen = true;
+
+  area.appendChild(frame);
+
+  cleanup = () => frame.src = "about:blank";
+}
+  if (name === "Sans Fight") {
+    document.getElementById("instructions").textContent =
+      "Bad Time Simulator";
+
+    const frame = document.createElement("iframe");
+
+    frame.src = "https://sans-simulator.github.io/c2-sans-fight/";
+    frame.style.width = "100%";
+    frame.style.height = "650px";
+    frame.style.border = "0";
+    frame.allowFullscreen = true;
+
+    area.appendChild(frame);
+
+    cleanup = () => frame.src = "about:blank";
+  }
+
+  player.scrollIntoView({behavior:"smooth"});
+}
+
+function closeGame() {
+  cleanup();
+  player.classList.remove("open");
+  area.innerHTML = "";
+}
+
+function makeCanvas(width,height) {
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  area.appendChild(c);
+  return [c,c.getContext("2d")];
+}
+
+function snake() {
+  document.getElementById("instructions").textContent =
+    "Use arrow keys or WASD to move. Eat the red food!";
+
+  const [c,x] = makeCanvas(400,320);
+  const size = 16;
+
+  let body = [
+    {x:8,y:9},
+    {x:7,y:9},
+    {x:6,y:9}
+  ];
+
+  let dir = {x:1,y:0};
+  let food = {x:15,y:8};
+  let score = 0;
+  let over = false;
+
+  const scoreText = document.createElement("h3");
+  area.prepend(scoreText);
+
+  function draw() {
+    x.fillStyle = "#080d19";
+    x.fillRect(0,0,400,320);
+
+    x.fillStyle = "#ff5b70";
+    x.fillRect(food.x*size,food.y*size,size-2,size-2);
+
+    body.forEach((p,i) => {
+      x.fillStyle = i ? "#35d6cf" : "#b6fff4";
+      x.fillRect(p.x*size,p.y*size,size-2,size-2);
+    });
+
+    scoreText.textContent = "Score: " + score +
+      (over ? " — GAME OVER! Press SPACE." : "");
+  }
+
+  function key(e) {
+    const k = e.key.toLowerCase();
+
+    const directions = {
+      arrowup:[0,-1], w:[0,-1],
+      arrowdown:[0,1], s:[0,1],
+      arrowleft:[-1,0], a:[-1,0],
+      arrowright:[1,0], d:[1,0]
+    };
+
+    if (over && e.code === "Space") {
+      body = [{x:8,y:9},{x:7,y:9},{x:6,y:9}];
+      dir = {x:1,y:0};
+      score = 0;
+      over = false;
+      draw();
+      return;
+    }
+
+    const d = directions[k];
+
+    if (d && !(d[0] === -dir.x && d[1] === -dir.y)) {
+      dir = {x:d[0],y:d[1]};
+      e.preventDefault();
+    }
+  }
+
+  function tick() {
+    if (over) return;
+
+    const head = {
+      x:body[0].x+dir.x,
+      y:body[0].y+dir.y
+    };
+
+    if (
+      head.x<0 || head.y<0 ||
+      head.x>=25 || head.y>=20 ||
+      body.some(p=>p.x===head.x&&p.y===head.y)
+    ) {
+      over = true;
+      draw();
+      return;
+    }
+
+    body.unshift(head);
+
+    if (head.x===food.x && head.y===food.y) {
+      score++;
+      food = {
+        x:Math.floor(Math.random()*25),
+        y:Math.floor(Math.random()*20)
+      };
+    } else {
+      body.pop();
+    }
+
+    draw();
+  }
+
+  window.addEventListener("keydown",key);
+  const timer = setInterval(tick,115);
+
+  cleanup = () => {
+    clearInterval(timer);
+    window.removeEventListener("keydown",key);
+  };
+
+  draw();
+}
+
+function clicker() {
+  document.getElementById("instructions").textContent =
+    "Click the star to collect points!";
+
+  let score = 0;
+
+  const button = document.createElement("button");
+  button.className = "btn";
+  button.style.fontSize = "45px";
+  button.style.padding = "30px";
+  button.textContent = "⭐ CLICK!";
+
+  const display = document.createElement("h2");
+  display.textContent = "Stars: 0";
+
+  button.onclick = () => {
+    score++;
+    display.textContent = "Stars: " + score;
+  };
+
+  area.append(button,display);
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.getElementById("player").requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+</script>
+<script>
+function pong(){
+  let c=canvas(),x=150,y=100,dx=3,dy=3,p1=80,p2=80;
+  let keys={};
+  document.onkeydown=e=>keys[e.key]=true;
+  document.onkeyup=e=>keys[e.key]=false;
+  function draw(){
+    if(!document.getElementById("gameCanvas"))return;
+    let w=c.width,h=c.height;
+    c.fillStyle="#080d19";c.fillRect(0,0,w,h);
+    c.fillStyle="white";c.fillRect(w/2-2,0,4,h);
+    c.fillRect(12,p1,10,70);c.fillRect(w-22,p2,10,70);
+    c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.fill();
+    if(keys.ArrowUp)p1-=5;if(keys.ArrowDown)p1+=5;
+    p2+=((y-35)-p2)*.06;
+    p1=Math.max(0,Math.min(h-70,p1));
+    p2=Math.max(0,Math.min(h-70,p2));
+    x+=dx;y+=dy;
+    if(y<9||y>h-9)dy*=-1;
+    if(x<22&&y>p1&&y<p1+70)dx=Math.abs(dx);
+    if(x>w-22&&y>p2&&y<p2+70)dx=-Math.abs(dx);
+    if(x<0||x>w){x=w/2;y=h/2;dx*=-1;}
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function breakout(){
+  let c=canvas(),ctx=c.getContext("2d");
+  let x=c.width/2,y=c.height-35,dx=3,dy=-3,paddle=c.width/2-45;
+  let bricks=[];
+  for(let r=0;r<5;r++)for(let col=0;col<8;col++)
+    bricks.push({x:10+col*49,y:35+r*25,alive:true});
+  c.onmousemove=e=>{
+    let rect=c.getBoundingClientRect();
+    paddle=(e.clientX-rect.left)*(c.width/rect.width)-45;
+  };
+  function draw(){
+    if(!document.getElementById("gameCanvas"))return;
+    ctx.fillStyle="#080d19";ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle="#5eead4";
+    bricks.forEach(b=>{
+      if(b.alive){ctx.fillRect(b.x,b.y,42,16);}
+    });
+    ctx.fillStyle="white";ctx.fillRect(paddle,c.height-18,90,10);
+    ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();
+    x+=dx;y+=dy;
+    if(x<8||x>c.width-8)dx*=-1;
+    if(y<8)dy=Math.abs(dy);
+    if(y>c.height-27&&x>paddle&&x<paddle+90)dy=-Math.abs(dy);
+    bricks.forEach(b=>{
+      if(b.alive&&x>b.x&&x<b.x+42&&y>b.y&&y<b.y+16){
+        b.alive=false;dy*=-1;
+      }
+    });
+    if(y>c.height){x=c.width/2;y=c.height-35;dy=-3;}
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function game2048(){
+  let board=Array.from({length:4},()=>Array(4).fill(0));
+  let c=canvas(),ctx=c.getContext("2d");
+  function addTile(){
+    let empty=[];
+    board.forEach((row,r)=>row.forEach((v,col)=>{if(!v)empty.push([r,col]);}));
+    if(empty.length){
+      let [r,col]=empty[Math.floor(Math.random()*empty.length)];
+      board[r][col]=Math.random()<.9?2:4;
+    }
+  }
+  function draw(){
+    if(!document.getElementById("gameCanvas"))return;
+    ctx.fillStyle="#111827";ctx.fillRect(0,0,c.width,c.height);
+    let colors={0:"#263244",2:"#eee4da",4:"#ede0c8",8:"#f2b179",16:"#f59563",32:"#f67c5f",64:"#f65e3b",128:"#edcf72",256:"#edcc61",512:"#edc850",1024:"#edc53f",2048:"#edc22e"};
+    board.forEach((row,r)=>row.forEach((v,col)=>{
+      let px=col*100+5,py=r*100+5;
+      ctx.fillStyle=colors[v]||"#edc22e";
+      ctx.fillRect(px,py,90,90);
+      if(v){ctx.fillStyle=v<=4?"#333":"white";ctx.font="bold 28px Arial";ctx.textAlign="center";ctx.fillText(v,px+45,py+55);}
+    }));
+  }
+  function move(dir){
+    let changed=false;
+    for(let i=0;i<4;i++){
+      let line=[];
+      for(let j=0;j<4;j++){
+        let r=dir==="up"?j:dir==="down"?3-j:i;
+        let col=dir==="left"?j:dir==="right"?3-j:i;
+        line.push(board[r][col]);
+      }
+      let old=line.join(",");
+      line=line.filter(v=>v);
+      for(let j=0;j<line.length-1;j++){
+        if(line[j]===line[j+1]){line[j]*=2;line.splice(j+1,1);}
+      }
+      while(line.length<4)line.push(0);
+      if(dir==="right"||dir==="down")line.reverse();
+      for(let j=0;j<4;j++){
+        let r=dir==="up"?j:dir==="down"?3-j:i;
+        let col=dir==="left"?j:dir==="right"?3-j:i;
+        if(board[r][col]!==line[j])changed=true;
+        board[r][col]=line[j];
+      }
+    }
+    if(changed)addTile();
+    draw();
+  }
+  document.onkeydown=e=>{
+    if(e.key==="ArrowLeft")move("left");
+    if(e.key==="ArrowRight")move("right");
+    if(e.key==="ArrowUp")move("up");
+    if(e.key==="ArrowDown")move("down");
+  };
+  addTile();addTile();draw();
+}
+
+function ticTacToe(){
+  let c=canvas(),ctx=c.getContext("2d");
+  let board=Array(9).fill(""),turn="X",over=false;
+  c.onclick=e=>{
+    if(over)return;
+    let rect=c.getBoundingClientRect();
+    let col=Math.floor((e.clientX-rect.left)/(rect.width/3));
+    let row=Math.floor((e.clientY-rect.top)/(rect.height/3));
+    let i=row*3+col;
+    if(board[i])return;
+    board[i]=turn;
+    let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let win=wins.some(a=>a.every(n=>board[n]===turn));
+    if(win)over=true;
+    else if(board.every(Boolean))over=true;
+    else turn=turn==="X"?"O":"X";
+    draw();
+  };
+  function draw(){
+    if(!document.getElementById("gameCanvas"))return;
+    ctx.fillStyle="#080d19";ctx.fillRect(0,0,c.width,c.height);
+    ctx.strokeStyle="#5eead4";ctx.lineWidth=5;
+    for(let i=1;i<3;i++){
+      ctx.beginPath();ctx.moveTo(i*100,0);ctx.lineTo(i*100,300);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,i*100);ctx.lineTo(300,i*100);ctx.stroke();
+    }
+    board.forEach((v,i)=>{
+      if(v){ctx.fillStyle=v==="X"?"#5eead4":"#f59e0b";ctx.font="bold 65px Arial";ctx.textAlign="center";ctx.fillText(v,(i%3)*100+50,Math.floor(i/3)*100+70);}
+    });
+    if(over){
+      ctx.fillStyle="white";ctx.font="bold 22px Arial";
+      ctx.fillText(board.some((v,i)=>v&&[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(a=>a.every(n=>board[n]===v)))?"Winner!":"It's a tie!",150,150);
+    }
+  }
+  draw();
+}
+</script>
+</body>
+</html>
